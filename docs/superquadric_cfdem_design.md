@@ -1,3 +1,8 @@
+> **Historical document.** This is the design and verification plan written before the code (July 2026).
+> The implementation differs in places: it targets OpenFOAM-6, the classes are those listed in the main
+> README (e.g. `cfdemCloudRotationSuperquadric`, not `cfdemCloudSQ`), and it is an add-on library, not a fork.
+> For the current state see README.md, KNOWN_ISSUES.md and verification/README.md.
+
 # Superquadric CFDEM Extension — Design & Verification Plan
 
 Target stack: LIGGGHTS-PUBLIC 3.8.0 (superquadric DEM, already in use) + OpenFOAM 5.x + CFDEMcoupling-PUBLIC (fork).

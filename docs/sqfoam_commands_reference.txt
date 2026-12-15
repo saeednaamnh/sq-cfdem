@@ -1,7 +1,7 @@
 ==============================================================================
   sqfoam - COMMAND REFERENCE  (sq-cfdem superquadric CFD-DEM workflow)
 ==============================================================================
-  Machine : saeed@saeed-Inspiron-5567  (Ubuntu 18.04, Python 3.6, 4 cores)
+  Tested  : Ubuntu 18.04, Python 3.6, 4 cores (paths below are the developer's defaults; set yours in ~/.sqfoam.conf)
   Solver  : cfdemSolverPisoSQ
   Repo    : github.com/saeednaamnh/sq-cfdem
   Shapes  : sphere | prolate_2 | prolate_3 | prolate_5
@@ -10,27 +10,27 @@
 
   KEY PATHS ON THIS DEVICE
   ------------------------
-  sqfoam command .......... /home/saeed/.local/bin/sqfoam
-  sqfoam code ............. /home/saeed/.local/sqfoam/sqfoam/
-  sqfoam config ........... /home/saeed/.sqfoam.conf
-  sqfoam source (repo) .... /home/saeed/sq-cfdem/sqfoam_tool/
+  sqfoam command .......... ~/.local/bin/sqfoam
+  sqfoam code ............. ~/.local/sqfoam/sqfoam/
+  sqfoam config ........... ~/.sqfoam.conf
+  sqfoam source (repo) .... ~/sq-cfdem/sqfoam_tool/
 
-  Project repo ............ /home/saeed/sq-cfdem/
-  V6 dry-limit case ....... /home/saeed/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6/
-  Physics grid (24 cases) . /home/saeed/sq-cfdem/physics_grid/
-  Wet-grid generator ...... /home/saeed/sq-cfdem/tools/generate_wet_grid.py
+  Project repo ............ ~/sq-cfdem/
+  V6 dry-limit case ....... ~/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6/
+  Physics grid (24 cases) . ~/sq-cfdem/physics_grid/
+  Wet-grid generator ...... ~/sq-cfdem/tools/generate_wet_grid.py
 
-  Original dry study ...... /home/saeed/Desktop/aspect_ratio_sweep/
-  Extraction pipeline ..... /home/saeed/Desktop/aspect_ratio_sweep/extract_coefficients_v5.py
-  Comparison script ....... /home/saeed/Desktop/aspect_ratio_sweep/v6_compare.py
-  Table I ground truth .... /home/saeed/Desktop/aspect_ratio_sweep/figures/coefficients_v6.json
-  ParaView postprocess .... /home/saeed/Desktop/aspect_ratio_sweep/postprocess/postprocess_shear.py
-  Placement restarts ...... /home/saeed/Desktop/aspect_ratio_sweep/cases/<shape>/restarts/
+  Original dry study ...... ~/Desktop/aspect_ratio_sweep/
+  Extraction pipeline ..... ~/Desktop/aspect_ratio_sweep/extract_coefficients_v5.py
+  Comparison script ....... ~/Desktop/aspect_ratio_sweep/v6_compare.py
+  Table I ground truth .... ~/Desktop/aspect_ratio_sweep/figures/coefficients_v6.json
+  ParaView postprocess .... ~/Desktop/aspect_ratio_sweep/postprocess/postprocess_shear.py
+  Placement restarts ...... ~/Desktop/aspect_ratio_sweep/cases/<shape>/restarts/
 
   Stack:
   OpenFOAM-6 .............. /opt/openfoam6/
-  LIGGGHTS source ......... /home/saeed/LIGGGHTS/LIGGGHTS-PUBLIC/src/  (lmp_auto here)
-  CFDEMcoupling ........... /home/saeed/CFDEM/CFDEMcoupling-PUBLIC/
+  LIGGGHTS source ......... ~/LIGGGHTS/LIGGGHTS-PUBLIC/src/  (lmp_auto here)
+  CFDEMcoupling ........... ~/CFDEM/CFDEMcoupling-PUBLIC/
   libsqCfdem.so ........... $FOAM_USER_LIBBIN/libsqCfdem.so
 
 ==============================================================================
@@ -164,24 +164,24 @@
   V6 (dry-limit anchor) - EXACT COMMANDS FOR THIS RUN
 ==============================================================================
   Case path:
-    /home/saeed/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
+    ~/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
 
   NOTE: V6 predates sqfoam, so it needs a one-time alias for the runner:
-    cd /home/saeed/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
+    cd ~/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
     ln -sf runV6_resume.sh run.sh
 
   Launch (background + live view, recommended):
-    sqfoam run /home/saeed/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
-    tail -f /home/saeed/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6/log_solve.txt
+    sqfoam run ~/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
+    tail -f ~/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6/log_solve.txt
 
   Daily check:
-    sqfoam status /home/saeed/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
+    sqfoam status ~/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
 
   When frames > ~100, watch i1 -> 0.68 and phi -> 1.2:
-    sqfoam extract /home/saeed/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
+    sqfoam extract ~/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
 
   Visualize current state as ellipsoids:
-    sqfoam viz /home/saeed/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
+    sqfoam viz ~/sq-cfdem/verification/V6_dry_limit_shear_cell/caseV6
 
 
 ==============================================================================

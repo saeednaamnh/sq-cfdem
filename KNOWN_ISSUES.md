@@ -1,19 +1,54 @@
-# Known Issues
+# Known issues and limitations (v1.0.0)
 
-## RESOLVED: DEM script must not run its own time loop under CFDEM
-Symptom: coupled runs produced results byte-identical to dry runs; no CFD
-fields written; OpenFOAM "Time =" never printed; no "Starting time loop".
+## Limitations of the models
 
-Root cause: the DEM input script contained `run ${N_STEPS}`. Under CFDEM the
-CFD solver owns the time loop and issues `run <couplingInterval>` via the
-runLiggghts command model. A `run N` in the DEM script executes the entire
-simulation during cfdemCloud construction, so the solver never reaches
-`while (runTime.loop())`. Result: no PISO solve, no drag on particles, no
-field output -- a silently dry simulation.
+- **Shapes.** Only prolate spheroids and spheres (blockiness n₁ = n₂ = 2, semi-axes a = b ≤ c).
+  Anything else, including oblate spheroids, stops the run at start-up with the reason.
+- **Drag closure in the Stokes regime.** Hölzer–Sommerfeld (2008) differs from the exact Stokes
+  drag of a spheroid by up to about 11 % and under-predicts the orientation dependence (broadside
+  to axial ratio 1.07 at λ = 5 against an exact 1.33). It has no lateral force; for λ = 2 at 45°
+  the exact lateral force is about 7 % of the drag.
+- **Self-disturbance is not corrected.** The steady drag falls below the closure because the
+  particle slows the fluid in its own cell: F/F_HS = 1/(1 + β d_eq/Δx) with β = 1.62 ± 0.13
+  (Re_p ≈ 0.06; smaller at higher Re). The deficit is 12 % at Δx/d_eq = 9.9 and grows as the mesh
+  is refined. A self-induced velocity correction (Balachandar et al. 2019) is not implemented.
+- **Lift and pitching torque** (`spheroidLiftTorque`) use placeholder coefficients and are not
+  verified. The model refuses to start unless `experimental true;` is set in its dictionary.
+- **No dense-flow verification.** A packed or fluidised bed of spheroids with significant fluid
+  forces (V4, V5) has not been run. The void fraction and the voidage-corrected drag have so far
+  been tested only through unit tests and in the dry limit.
+- **Fluid velocity at the cell centre.** The drag and torque models use the fluid velocity of the
+  cell containing the particle centre, without interpolation to the particle position.
+- **Void fraction in parallel runs.** Satellite points that fall in cells of another processor are
+  deposited in the particle's own centre cell, so no volume is lost but its location near processor
+  boundaries is approximate. The log reports how many points this affects (`on another
+  processor`). Serial runs and points away from processor boundaries are exact.
+- **λ = 5 torque magnitude** was not tested (the particle did not fit the small test cell).
 
-Fix: DEM script ends with `run 0` only (matches CFDEM tutorial pattern).
-Baked into sqfoam new.
+## Practical issues
 
-Validation: compare granular_temp.txt against the dry reference AT THE SAME
-STEP. Differ = coupled. Identical = broken. (md5 of dumps is not reliable
-mid-run; partial writes give false divergence.)
+- **The DEM script must not run its own time loop.** Under CFDEM the CFD solver owns the time
+  loop and issues `run <couplingInterval>` to LIGGGHTS. A `run N` (N > 0) in the DEM input script
+  executes the whole simulation while the cloud is being constructed: the fluid is never solved,
+  no force is exchanged, and the run still finishes without an error, with plausible output.
+  End the DEM script with `run 0`. `sqfoam new` writes cases this way and `sqfoam check` (A4)
+  refuses an active `run N`.
+- **Check that a run was coupled.** The absence of an error is not evidence of coupling. Compare
+  the granular temperature of the coupled run with a dry run of the same case at the same step:
+  identical values mean the fluid does no work. `sqfoam check` does this. Checksums of dump files
+  are not reliable mid-run.
+- **Gravity on one side only.** Gravity in `constant/g` but not in the DEM script (or the reverse)
+  gives a one-sided buoyancy that restructures a bed at strong coupling. `sqfoam check` (A2) flags it.
+- **Rebuild library and solver together.** The solver constructs the cloud, so a library rebuilt
+  alone can corrupt memory at start-up. Use `./Allwmake`.
+- **Required dictionary entries have no defaults:** `couplingFlag`, `periodicDirections`
+  (must match the mesh's cyclic patches; `sqfoam check` A9) and `voidageCorrection`.
+- **Angular velocity cannot be set** on superquadric particles in LIGGGHTS 3.8.0, so spin-down
+  tests are not possible.
+- **One coupled run at a time** on a 4-core machine.
+
+## Resolved
+
+- *CFD fields not written in coupled runs* (July 2026). This was a symptom of the `run N` problem
+  above, root-caused in 73a82e8: with the DEM script owning the time loop the CFD loop never ran.
+  Fixed by ending the DEM script with `run 0`.

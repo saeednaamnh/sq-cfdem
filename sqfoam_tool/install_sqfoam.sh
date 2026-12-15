@@ -1,7 +1,7 @@
 #!/bin/bash
 # sqfoam installer — sets up the `sqfoam` command and writes ~/.sqfoam.conf.
 # Assumes OpenFOAM-6 + LIGGGHTS + CFDEMcoupling + libsqCfdem are already built
-# (see docs/INSTALL_STACK.md to build the stack itself).
+# (see docs/INSTALL.md in the repository root to build the stack itself).
 set -e
 DEST="${1:-$HOME/.local/sqfoam}"
 mkdir -p "$DEST"

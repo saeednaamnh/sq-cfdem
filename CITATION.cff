@@ -1,9 +1,31 @@
 cff-version: 1.2.0
-title: "sq-cfdem: superquadric extension for CFDEMcoupling-PUBLIC"
+message: "If you use sq-cfdem, please cite the paper below and the software."
+title: "sq-cfdem: superquadric (spheroid) particles for CFDEMcoupling"
+type: software
 authors:
-  - family-names: Naamneh
+  - family-names: Naamnh
     given-names: Saeed
-    email: saeednaamneh1990@gmail.com
-version: 0.1.0
-date-released: 2026-07-26
-license: GPL-3.0
+    affiliation: "Jordan Design and Development Bureau (JODDB), Amman, Jordan"
+version: 1.0.0
+date-released: 2026-12-15
+license: GPL-3.0-only
+repository-code: "https://github.com/saeednaamnh/sq-cfdem"
+keywords:
+  - CFD-DEM
+  - non-spherical particles
+  - superquadric
+  - spheroid
+  - OpenFOAM
+  - LIGGGHTS
+  - CFDEMcoupling
+  - code verification
+preferred-citation:
+  type: conference-paper
+  title: "An Open-Source Superquadric CFD-DEM Solver for Non-Spherical Particle-Fluid Systems: Code Verification and a Diagnostic for Silent Decoupling"
+  authors:
+    - family-names: Naamnh
+      given-names: Saeed
+    - family-names: Alwardat
+      given-names: Radi
+  collection-title: "International Conference on Research and Education in Mechatronics (REM)"
+  year: 2026
