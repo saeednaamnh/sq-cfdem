@@ -36,6 +36,7 @@ def cmd_check(a):
     files = [case/"DEM"/"in.liggghts_run", case/"CFD"/"constant"/"g",
              case/"CFD"/"0"/"U", case/"CFD"/"constant"/"couplingProperties"]
     missing = [str(f) for f in files if not f.is_file()]
+    R = []
     if missing:
         print("  cannot audit, missing: %s" % ", ".join(missing))
     else:
@@ -80,11 +81,20 @@ def cmd_check(a):
     T_dry = ref[1]
     print("    dry reference  : T = %s" % T_dry)
     print()
-    if T_wet == T_dry:
+    # A run under A1/A4 never enters the CFD time loop, so it is pure DEM whatever
+    # its temperature does: a different processor count or restart alone makes a
+    # dry run drift from the dry reference by ~1 %. The comparison then proves nothing.
+    blocking = [i for i, st, _ in R if st == "FAIL" and i in ("A1", "A4")]
+    if blocking:
+        print("  NOT MEANINGFUL: %s failed above, so this output came from an uncoupled" % "/".join(blocking))
+        print("  (pure-DEM) run; any difference from dry is round-off/decomposition drift.")
+        print("  Fix the audit, rerun, then check again.")
+    elif T_wet == T_dry:
         print("  *** BROKEN: identical to dry — fluid doing NO work. ***")
         print("  Check the DEM script's 'run ${N_STEPS}' is disabled.")
     else:
         try: d = abs(float(T_wet)-float(T_dry))/float(T_dry)*100
         except Exception: d = float("nan")
-        print("  OK: diverged from dry by %.3f%% — real fluid-solid coupling." % d)
+        print("  OK: differs from dry by %.3f%% with the audit clean — consistent with" % d)
+        print("  fluid-solid coupling (confirm the CFD log shows Courant lines).")
     print("="*64)
