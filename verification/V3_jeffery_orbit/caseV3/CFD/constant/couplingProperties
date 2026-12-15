@@ -34,6 +34,10 @@ voidFractionModel divided;
 
 particleShapeType superquadric;//centre;//
 
+// v1.0: required. 'none' couples every particle; otherwise the name of a DEM
+// per-atom property (fix property/atom, 1 = coupled, 0 = excluded, e.g. wall spheres)
+couplingFlag none;
+
 locateModel engine;//engineIB;//
 
 meshMotionModel noMeshMotion;
@@ -239,6 +243,7 @@ dividedProps
 
 dividedSuperquadricProps
 {
+    periodicDirections  (1 1 0);   // x y z: 1 = periodic (cyclic) direction
     alphaMin            0.10;
     nSatellites         64;
     maxCellsPerParticle 30;

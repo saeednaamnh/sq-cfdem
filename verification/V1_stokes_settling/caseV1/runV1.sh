@@ -2,6 +2,7 @@
 # minimal V1 runner: no cleanup traps
 set -e
 cd "$(dirname "$0")"
+mkdir -p DEM/post/restart
 
 # 1) DEM init (writes restart + quat_check)
 cd DEM

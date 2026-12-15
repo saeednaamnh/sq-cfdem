@@ -32,7 +32,7 @@ boundary        p p f
 newton          off
 communicate     multi cutoff 0.01 vel yes
 
-read_restart    ../DEM/restarts/restart_shear.liggghts
+read_restart    ../DEM/restarts/restart_placed.liggghts
 
 neighbor        0.15 bin
 neigh_modify    delay 0 every 1 check yes
@@ -53,6 +53,13 @@ pair_style      gran model hooke tangential history surface superquadric
 pair_coeff      * *
 
 # --- CFD coupling (V6 dry-limit: fluid forces ~1e-6 of contact forces) ---
+# coupling flag: 1 = coupled to the fluid, 0 = not (the wall spheres);
+# read by the fluid side through couplingFlag in couplingProperties
+fix             cfdCoupled all property/atom cfdCoupled scalar no no no 1.0
+run             0
+set             group upperGroup property/atom cfdCoupled 0.0
+set             group lowerGroup property/atom cfdCoupled 0.0
+
 fix  cfd  all couple/cfd couple_every 100 mpi
 fix  cfd2 layerGroup couple/cfd/force/implicit transfer_torque yes
 
@@ -142,7 +149,7 @@ fix  move_lo lowerGroup move linear -${wall_vel} 0 0
 
 restart 10000 ../DEM/restarts/restart_shear.liggghts ../DEM/restarts/restart_shear.liggghts
 
-run  ${N_STEPS}
+# run ${N_STEPS}  <-- disabled: under CFDEM the CFD solver drives stepping (see KNOWN_ISSUES.md)
 
 run 0
 write_restart ../DEM/restarts/restart_shear_final.liggghts
