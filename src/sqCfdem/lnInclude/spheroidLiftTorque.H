@@ -1,1 +1,0 @@
-../forceModel/spheroidLiftTorque/spheroidLiftTorque.H

@@ -1,1 +1,0 @@
-../cfdemCloudRotationSuperquadric/cfdemCloudRotationSuperquadric.C
