@@ -37,7 +37,9 @@ code state of 11 October 2026 with documentation, verification scripts and repai
 - `cfdemSolverPisoSQ` solver and `Allwmake` building library and solver together.
 - `sqfoam` command-line tool: case generator that builds consistent cases by construction, static
   audit (`sqfoam check`, A1–A11), coupling-liveness check, resumable runner, extraction and
-  ParaView export.
+  ParaView export. The liveness check reports output older than the case set-up as stale, and
+  is not trusted while A1 or A4 fails. `install_sqfoam.sh` links the command to the repository's
+  code, so `git pull` updates it.
 - Unit tests of the closures, markers, periodic placement and case audit (`tests/`), with no
   OpenFOAM needed.
 - Verification: V1 drag sweep (`run_v1_sweep.sh`, `analyze_v1_sweep.py`), torque-magnitude test
