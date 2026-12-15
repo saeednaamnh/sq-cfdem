@@ -67,6 +67,15 @@ def cmd_check(a):
     if not dry_T.is_file():
         print("  !! no dry reference at %s" % dry_T); return
 
+    # Output written before the case files were last changed belongs to a different
+    # configuration (e.g. a run made before a fix); comparing it with dry proves nothing.
+    newest = max((f for f in files if f.is_file()), key=lambda f: f.stat().st_mtime, default=None)
+    if newest is not None and run_T.stat().st_mtime < newest.stat().st_mtime:
+        print("  STALE: granular_temp.txt is older than %s," % newest.relative_to(case))
+        print("  so it comes from a run with a different set-up. Move DEM/results/ aside,")
+        print("  rerun, then check again.")
+        print("="*64); return
+
     last = _read_T(str(run_T))
     if last is None:
         print("  no data rows yet"); return
