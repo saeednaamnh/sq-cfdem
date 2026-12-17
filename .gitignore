@@ -1,28 +1,41 @@
+# --- build products ---
+lnInclude/
+**/Make/linux*/
+platforms/
+__pycache__/
+*.pyc
+*.o
+*.dep
+
+# --- simulation output (never track) ---
 *.log
 log_*
 log.liggghts*
 log.lammps*
-CFD/processor*
-CFD/postProcessing
-CFD/[0-9]*
-DEM/post/
-DEM/results/
-DEM/restarts/
-*.restart*
-*.liggghts
-lnInclude/
-Make/linux*
-platforms/
-log_solve.txt
-**/results/
-# simulation output & build artifacts (never track)
 **/processor*/
 **/polyMesh/
-**/CFD/[0-9]*/
-**/log.liggghts*
-**/results/
+**/postProcessing/
+# CFD time directories, except the initial fields in CFD/0/
+**/CFD/[1-9]*/
+**/CFD/0.[0-9]*/
+**/DEM/post/*
+!**/DEM/post/.gitignore
+!**/DEM/post/restart/
+**/DEM/post/restart/*
+!**/DEM/post/restart/.gitignore
+**/DEM/results/
+**/DEM/restarts/
 **/restarts/
-**/*.liggghts
+*.restart*
+*.liggghts
 **/dump.*
+*.foam
+**/quat_check.txt
+
+# --- run folders made by the verification scripts ---
+verification/V1_stokes_settling/runs*/
+verification/T_torque_magnitude/torque*/
+
+# --- local work areas ---
 tools/
 physics_grid/

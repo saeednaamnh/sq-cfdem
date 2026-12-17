@@ -1,6 +1,7 @@
 #!/bin/bash
 set -e
 cd "$(dirname "$0")"
+mkdir -p DEM/post/restart
 cd DEM
 mpirun -np 4 $CFDEM_LIGGGHTS_SRC_DIR/lmp_auto < in.liggghts_init > ../log_dem_init.txt 2>&1
 cd ..
