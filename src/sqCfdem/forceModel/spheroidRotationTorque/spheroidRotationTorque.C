@@ -8,6 +8,7 @@
 #include "spheroidGeometry.H"
 #include "cfdemCloudRotationSuperquadric.H"
 #include "fluidAtParticle.H"
+#include "lubricationMath.H"
 
 namespace Foam
 {
@@ -26,8 +27,20 @@ spheroidRotationTorque::spheroidRotationTorque
     velFieldName_(propsDict_.lookupOrDefault<word>("velFieldName","U")),
     U_(sm.mesh().lookupObject<volVectorField>(velFieldName_)),
     interpolate_(readFluidInterpolation(propsDict_, typeName)),
+    voidfraction_
+    (
+        sm.mesh().lookupObject<volScalarField>
+            (propsDict_.lookupOrDefault<word>("voidfractionFieldName","voidfraction"))
+    ),
+    crowding_(false),
     sqCloud_(nullptr)   // cast deferred: cloud not fully constructed yet
 {
+    // No default: in a dense bed the choice changes every torque several-fold
+    const word w(propsDict_.lookup("crowding"));
+    if (w == "Brinkman") crowding_ = true;
+    else if (w != "none")
+        FatalErrorInFunction << typeName << "Props: crowding must be Brinkman or none, found "
+                             << w << abort(FatalError);
     setForceSubModels(propsDict_);
     forceSubM(0).readSwitches();
 }
@@ -49,6 +62,8 @@ void spheroidRotationTorque::setForce() const
     // velocity-gradient fields once per call
     const volTensorField gradU(fvc::grad(U_));
     const fluidAtParticle<tensor> gradAt(gradU, U_.mesh().bounds(), interpolate_);
+
+    const fluidAtParticle<scalar> epsAt(voidfraction_, U_.mesh().bounds(), interpolate_);
 
     for (int index = 0; index < particleCloud_.numberOfParticles(); index++)
     {
@@ -91,7 +106,29 @@ void spheroidRotationTorque::setForce() const
         // uses the volume-equivalent radius, R^3 = a^2 c. (Using a^2 c for
         // prolate particles made every torque too small by a factor c^2/a^2.)
         const scalar R3 = (c > a) ? c*c*c : a*a*c;
-        const scalar pref = 8.0*M_PI*mu*R3;
+        // Crowding: the bed screens the flow around a rotating particle over the
+        // distance sqrt(k), which raises its torque. The permeability k is the one
+        // implied by the Stokes limit of the drag closure (Hoelzer-Sommerfeld with
+        // Di Felice), so translation and rotation see the same bed. The factor is that
+        // of the volume-equivalent sphere, applied to spin and strain alike: the
+        // Bretherton parameter, and with it a free particle's Jeffery orbit, is unchanged.
+        scalar crowd = 1.0;
+        if (crowding_)
+        {
+            const scalar eps =
+                min(scalar(1), max(scalar(0.3), epsAt(particleCloud_.position(index), cellI)));
+            if (eps < 1 - 1e-9)
+            {
+                const scalar d = sqGeom::dEq(a, c), nu = nufField[cellI];
+                scalar Re = 0;
+                const scalar beta = sqGeom::dragCoefficient
+                    (rhoField[cellI], nu, a, c, std::sqrt(1.0/3.0), 1e-6*nu/d, eps, true, Re);
+                const scalar n = (1 - eps)/(4.0/3.0*M_PI*a*a*c);
+                crowd = sqLub::brinkmanRotation
+                    (0.5*d/std::sqrt(sqLub::permeability(mu, eps, n, beta)));
+            }
+        }
+        const scalar pref = 8.0*M_PI*mu*R3*crowd;
 
         const vector dWpar  = (k & dW)*k;
         const vector dWperp = dW - dWpar;

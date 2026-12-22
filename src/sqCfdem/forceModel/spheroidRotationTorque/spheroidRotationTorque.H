@@ -21,6 +21,8 @@ class spheroidRotationTorque
     word                  velFieldName_;
     const volVectorField& U_;
     bool                  interpolate_;     // velocity gradient at the particle, not the cell
+    const volScalarField& voidfraction_;
+    bool                  crowding_;        // rotation in a Brinkman medium
     mutable cfdemCloudRotationSuperquadric* sqCloud_;
 
 public:

@@ -50,6 +50,12 @@ def main():
     n.add_argument("--start", default="placed", choices=["placed", "dry"],
                    help="start from the placement restart, or from the final state of the dry baseline")
 
+    n.add_argument("--lubrication", required=True, choices=["on", "off"],
+                   help="squeeze lubrication between grains (no default: state it)")
+    n.add_argument("--min-gap", type=float, default=0.001, help="gap below which lubrication saturates, / d_eq (default 0.001: no rebound below an impact Stokes number of 9, as in experiments)")
+    n.add_argument("--outer-gap", type=float, default=0.1, help="range of lubrication, / d_eq (default 0.1)")
+    n.add_argument("--crowding", default=None, choices=["Brinkman", "none"],
+                   help="torque in a crowded bed (default: Brinkman with --voidage on, else none)")
     n.add_argument("--cells", type=int, nargs=3, default=[8, 5, 5], metavar=("NX", "NY", "NZ"),
                    help="fluid cells along the flow, the vorticity and the gap (default 8 5 5)")
 
@@ -84,6 +90,7 @@ def main():
     g.add_argument("--out", default="physics_grid")
     g.add_argument("--voidage", required=True, choices=["on", "off"])
     g.add_argument("--start", default="placed", choices=["placed", "dry"])
+    g.add_argument("--lubrication", required=True, choices=["on", "off"])
 
     a = p.parse_args()
     {"doctor":cmd_doctor, "new":cmd_new, "run":cmd_run, "status":cmd_status,

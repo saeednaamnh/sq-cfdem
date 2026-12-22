@@ -268,6 +268,17 @@ def audit(dem_txt, g_txt, u_txt, cp_txt, expected_axes=None, tol=1e-9, blockmesh
         R.append(("A12", "FAIL", "fluidInterpolation must be cellPoint in a sheared cell (%s): with one fluid velocity"
                   " per cell, particles lock into blocks at low St" % "; ".join(bad)) if bad
                  else ("A12", "OK", "fluid velocity and gradient interpolated to the particles"))
+    if "spheroidRotationTorque" in fm:
+        cr, vc = props_switch(cp_txt, "spheroidRotationTorque", "crowding"), props_switch(cp_txt, "HolzerSommerfeldDrag", "voidageCorrection")
+        if cr is None:
+            R.append(("A13", "FAIL", "crowding not stated in spheroidRotationTorqueProps"))
+        elif vc is not None and (vc in ("on", "true", "yes")) != (cr == "Brinkman"):
+            R.append(("A13", "WARN", "drag voidageCorrection %s but torque crowding %s: the two see a different bed" % (vc, cr)))
+        else:
+            R.append(("A13", "OK", "torque crowding %s, consistent with the drag" % cr))
+    R.append(("A14", "OK", "lubrication on (minGap %s)" % props_switch(cp_txt, "spheroidLubrication", "minGap"))
+             if "spheroidLubrication" in fm else
+             ("A14", "WARN", "no lubrication: collisions rebound as in a dry flow, wrong where the impact Stokes number is below about 100"))
     if "spheroidLiftTorque" in fm:
         e = props_switch(cp_txt, "spheroidLiftTorque", "experimental")
         R.append(("A7", "OK" if e in ("true", "yes", "on") else "FAIL",

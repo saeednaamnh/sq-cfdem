@@ -11,7 +11,7 @@ def cmd_grid(a):
     made=0
     for shape in SHAPES:
         for St in ST_VALUES:
-            ns=argparse.Namespace(shape=shape,St=float(St),name=None,
+            ns=argparse.Namespace(lubrication=a.lubrication,min_gap=0.001,outer_gap=0.1,crowding=None,cells=None,shape=shape,St=float(St),name=None,
                                   steps=5000000,out=a.out,voidage=a.voidage,start=a.start)
             try:
                 if not cmd_new(ns): made+=1          # cmd_new returns 1 on failure

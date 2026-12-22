@@ -21,7 +21,16 @@
   interpolated linearly between cells about 3 particle diameters wide. Where drag is strong the
   fluid follows the mean particle velocity, and gradients sharper than a cell (the layer next to a
   wall) are not resolved. Repeat strongly coupled runs on a second mesh (`sqfoam new --cells`).
-- **No lubrication forces.** They are not modelled and matter most in dense beds at low Stokes number.
+- **Lubrication is the leading squeeze term only** (`spheroidLubrication`). The 1/h force of approach and
+  separation is exact for the gap and curvatures of two spheroids; the log(1/h) terms of sliding, rolling
+  and spinning are left out, the fluid viscosity is taken as uniform, and there is no lubrication between
+  grains and excluded particles (wall spheres). Its forces do not appear in LIGGGHTS `stress/atom`.
+  Report the sensitivity to `minGap`: with outerGap 0.1 and minGap 0.001 two equal spheres stop
+  rebounding at a pair impact Stokes number of 9.3, close to the value of about 10 seen in experiments with
+  spheres on walls (Joseph et al. 2001).
+- **Torque in a crowded bed is an estimate.** `crowding Brinkman` multiplies the isolated-spheroid torque by
+  the factor of a sphere rotating in a Brinkman medium, with the permeability implied by the drag closure.
+  It has not been compared with resolved simulations of dense spheroid beds.
 - **Lift reaction.** The experimental lift model acts on the particles only; the fluid does not
   receive its reaction.
 - **Void fraction in parallel runs.** Satellite points that fall in cells of another processor are
@@ -48,7 +57,8 @@
   alone can corrupt memory at start-up. Use `./Allwmake`.
 - **Required dictionary entries have no defaults:** `couplingFlag`, `periodicDirections`
   (must match the mesh's cyclic patches; `sqfoam check` A9), `voidageCorrection` and
-  `fluidInterpolation` (in both the drag and the torque dictionary; `sqfoam check` A12).
+  `fluidInterpolation` (in both the drag and the torque dictionary; `sqfoam check` A12) and `crowding`
+  (torque; A13).
 - **Angular velocity cannot be set** on superquadric particles in LIGGGHTS 3.8.0, so spin-down
   tests are not possible.
 - **One coupled run at a time** on a 4-core machine.

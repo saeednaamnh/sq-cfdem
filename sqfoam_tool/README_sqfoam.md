@@ -46,6 +46,8 @@ Static audit before launch (each line OK, WARN or FAIL):
 | A10 | wall groups excluded through `couplingFlag` |
 | A11 | starting restart copied, not linked |
 | A12 | fluid velocity and gradient interpolated to the particles (`fluidInterpolation cellPoint`) |
+| A13 | torque `crowding` stated and consistent with the drag voidage correction |
+| A14 | lubrication present (warning if not) |
 
 During or after a run it also performs the coupling-liveness test against the dry baseline at the
 same step. The checks are written for shear-cell cases; for single-particle cases (V1, T, V3)

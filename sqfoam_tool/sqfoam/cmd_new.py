@@ -1,7 +1,7 @@
 import re
 import os, re, shutil, math
 from pathlib import Path
-from config import load, SHAPES, contact_dt, fluid_props
+from config import load, SHAPES, contact_dt, fluid_props, RHO_P
 
 def _coupling(): return COUPLING
 def _blockmesh(cells=(8, 5, 5)):
@@ -146,6 +146,18 @@ nu              nu [ 0 2 -1 0 0 0 0 ] {nu_f:.6e};
     cp, nv = re.subn(r"voidageCorrection\s+\S+?\s*;", f"voidageCorrection       {a.voidage};", cp)
     if nv != 1:
         print("!! couplingProperties template: expected one voidageCorrection entry"); return 1
+    # torque in a crowded bed: the counterpart of the drag's voidage correction
+    crowd = getattr(a, "crowding", None) or ("Brinkman" if a.voidage == "on" else "none")
+    cp, nk = re.subn(r"(?m)^(\s*|.*;\s*)crowding\s+\S+?\s*;", r"\g<1>crowding %s;" % crowd, cp)
+    if nk != 1:
+        print("!! couplingProperties template: expected one crowding entry"); return 1
+    if a.lubrication == "on":
+        cp, nl = re.subn(r"(forceModels\s*\([^)]*?spheroidRotationTorque)", r"\1\n    spheroidLubrication", cp)
+        if nl != 1:
+            print("!! couplingProperties template: no spheroidRotationTorque in forceModels"); return 1
+        cp += ("\n// squeeze lubrication between grains; gaps in units of the volume-equivalent diameter\n"
+               "spheroidLubricationProps\n{\n    minGap      %g;\n    outerGap    %g;\n    rhoParticle %g;\n}\n"
+               % (a.min_gap, a.outer_gap, RHO_P))
     # void fraction: periodic directions from the mesh written below (cyclic patches)
     cp += "\n// per-atom DEM property: 1 = coupled to the fluid, 0 = not (wall spheres)\n"
     cp += "couplingFlag        %s;\n" % (flag or "none")
@@ -229,7 +241,7 @@ implicitCoupleProps { velFieldName "U"; granVelFieldName "Us"; voidfractionField
 dividedProps { alphaMin 0.1; }
 dividedSuperquadricProps { alphaMin 0.10; nSatellites 64; maxCellsPerParticle 30; }
 HolzerSommerfeldDragProps { velFieldName "U"; voidfractionFieldName "voidfraction"; voidageCorrection off; fluidInterpolation cellPoint; }
-spheroidRotationTorqueProps { velFieldName "U"; fluidInterpolation cellPoint; }
+spheroidRotationTorqueProps { velFieldName "U"; fluidInterpolation cellPoint; crowding none; }
 gradPForceProps { pFieldName "p"; velocityFieldName "U"; voidfractionFieldName "voidfraction"; }
 viscForceProps { divTauFieldName "divTau"; velocityFieldName "U"; voidfractionFieldName "voidfraction"; }
 engineProps { treeSearch true; }

@@ -257,4 +257,6 @@ spheroidRotationTorqueProps
 {
     velFieldName "U";
     fluidInterpolation cellPoint;
+    // torque in a crowded bed: Brinkman, or none (isolated particle)
+    crowding none;
 }

@@ -33,6 +33,14 @@ code state of 11 October 2026 with documentation, verification scripts and repai
 - **Unsupported shapes are refused** at start-up instead of silently using closures that do not
   apply (a7fd939).
 
+### Added: dense-bed hydrodynamics
+- `spheroidLubrication`: squeeze lubrication between spheroids, with the exact gap and film curvatures, and
+  the film followed within each coupling interval. Unit-tested against sphere-sphere theory, Reynolds'
+  equation and the exact speed at contact.
+- `crowding Brinkman | none` (required) in `spheroidRotationTorqueProps`: torque in a crowded bed, the
+  counterpart of the drag's voidage correction.
+- `sqfoam new --lubrication on|off` (required), `--min-gap`, `--outer-gap`, `--crowding`; audits A13, A14.
+
 ### Fixed: fluid velocity at the particles
 - Drag and torque take the fluid velocity, voidage and velocity gradient at each particle
   (`fluidInterpolation cellPoint;`, required, no default) instead of one value per cell, which
