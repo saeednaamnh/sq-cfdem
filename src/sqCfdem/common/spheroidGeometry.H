@@ -243,6 +243,22 @@ inline int placeMarker(scalar x[3], const scalar lo[3], const scalar hi[3],
     return wrapped ? markerWrapped : markerInside;
 }
 
+//- Momentum exchange of one particle with one cell, linearised in the cell
+//  velocity so that the fluid solver can treat it implicitly.
+//  The drag on the particle is F = beta (uf - up), with uf the fluid velocity AT
+//  THE PARTICLE; the cell receives -w F. With the cell velocity U the source is
+//      S - K U,   K += w beta/V,   S += w beta (up - (uf - Ucell))/V ,
+//  which equals -w F/V exactly at U = Ucell, in size and in direction, whatever
+//  the interpolation. (|sum F|/|U - Us|, the usual K, has the right size only.)
+template<class Vec>
+inline void addExchange(const double beta, const Vec& up, const Vec& uf,
+                        const Vec& Ucell, const double w, const double V,
+                        double& K, Vec& S)
+{
+    K += w*beta/V;
+    S += (w*beta/V)*(up - (uf - Ucell));
+}
+
 //- Bretherton constant B = (lam^2-1)/(lam^2+1), lam = c/a
 inline scalar bretherton(const scalar a, const scalar c)
 {

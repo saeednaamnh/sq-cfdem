@@ -261,6 +261,13 @@ def audit(dem_txt, g_txt, u_txt, cp_txt, expected_axes=None, tol=1e-9, blockmesh
         R.append(("A5", "WARN", "HolzerSommerfeldDrag not among the force models"))
     R.append(("A6", "OK", "spheroidRotationTorque present") if "spheroidRotationTorque" in fm
              else ("A6", "WARN", "no spheroidRotationTorque: the fluid exerts no torque on the particles"))
+    fi = {m: props_switch(cp_txt, m, "fluidInterpolation")
+          for m in ("HolzerSommerfeldDrag", "spheroidRotationTorque") if m in fm}
+    if fi:
+        bad = sorted("%s: %s" % (m, v or "not stated") for m, v in fi.items() if v != "cellPoint")
+        R.append(("A12", "FAIL", "fluidInterpolation must be cellPoint in a sheared cell (%s): with one fluid velocity"
+                  " per cell, particles lock into blocks at low St" % "; ".join(bad)) if bad
+                 else ("A12", "OK", "fluid velocity and gradient interpolated to the particles"))
     if "spheroidLiftTorque" in fm:
         e = props_switch(cp_txt, "spheroidLiftTorque", "experimental")
         R.append(("A7", "OK" if e in ("true", "yes", "on") else "FAIL",

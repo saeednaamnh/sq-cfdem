@@ -4,7 +4,9 @@ from pathlib import Path
 from config import load, SHAPES, contact_dt, fluid_props
 
 def _coupling(): return COUPLING
-def _blockmesh(): return BLOCKMESH
+def _blockmesh(cells=(8, 5, 5)):
+    """blockMeshDict of the shear cell with the given number of cells in x, y and z."""
+    return BLOCKMESH.replace("(8 5 5)", "(%d %d %d)" % tuple(cells))
 
 import case_checks as C
 
@@ -147,7 +149,8 @@ nu              nu [ 0 2 -1 0 0 0 0 ] {nu_f:.6e};
     # void fraction: periodic directions from the mesh written below (cyclic patches)
     cp += "\n// per-atom DEM property: 1 = coupled to the fluid, 0 = not (wall spheres)\n"
     cp += "couplingFlag        %s;\n" % (flag or "none")
-    per=C.mesh_periodic(BLOCKMESH)
+    bmesh=_blockmesh(getattr(a, "cells", None) or (8, 5, 5))
+    per=C.mesh_periodic(bmesh)
     cp, nd = re.subn(r"(dividedSuperquadricProps\s*\{)", "\\1\n    periodicDirections  (%d %d %d);" % per, cp)
     if nd != 1:
         print("!! couplingProperties template: no dividedSuperquadricProps block"); return 1
@@ -156,14 +159,14 @@ nu              nu [ 0 2 -1 0 0 0 0 ] {nu_f:.6e};
     (cfd/"system"/"controlDict").write_text(
 f"""FoamFile {{ version 2.0; format ascii; class dictionary; object controlDict; }}
 application     cfdemSolverPisoSQ;
-startFrom startTime; startTime 0; stopAt endTime;
+startFrom latestTime; startTime 0; stopAt endTime;
 endTime         {end:.4f};
 deltaT          {dtC:.16e};
 writeControl adjustableRunTime; writeInterval {100*dtC:.16f}; purgeWrite 0;
 writeFormat ascii; writePrecision 7; timeFormat general; timePrecision 6;
 runTimeModifiable yes;
 """)
-    (cfd/"system"/"blockMeshDict").write_text(BLOCKMESH)
+    (cfd/"system"/"blockMeshDict").write_text(bmesh)
     _mkfields(cfd/"0", rho_f, top=up*uw, bottom=lo*uw)
 
     # resumable runner
@@ -172,7 +175,7 @@ runTimeModifiable yes;
     # static audit of what was just written; an invalid case is renamed, not left runnable
     R=C.audit((cdir/"DEM"/"in.liggghts_run").read_text(), gf.read_text(),
               (cfd/"0"/"U").read_text(), (cfd/"constant"/"couplingProperties").read_text(),
-              expected_axes=(s["a"],s["b"],s["c"]), blockmesh_txt=BLOCKMESH)
+              expected_axes=(s["a"],s["b"],s["c"]), blockmesh_txt=bmesh)
     for i,st,m in R: print(f"  [{st:4}] {i} {m}")
     if any(st=="FAIL" for _,st,_ in R):
         bad=cdir.with_name(cdir.name+".INVALID"); cdir.rename(bad)
@@ -225,8 +228,8 @@ turbulenceModelType turbulenceProperties;
 implicitCoupleProps { velFieldName "U"; granVelFieldName "Us"; voidfractionFieldName "voidfraction"; }
 dividedProps { alphaMin 0.1; }
 dividedSuperquadricProps { alphaMin 0.10; nSatellites 64; maxCellsPerParticle 30; }
-HolzerSommerfeldDragProps { velFieldName "U"; voidfractionFieldName "voidfraction"; voidageCorrection off; }
-spheroidRotationTorqueProps { velFieldName "U"; }
+HolzerSommerfeldDragProps { velFieldName "U"; voidfractionFieldName "voidfraction"; voidageCorrection off; fluidInterpolation cellPoint; }
+spheroidRotationTorqueProps { velFieldName "U"; fluidInterpolation cellPoint; }
 gradPForceProps { pFieldName "p"; velocityFieldName "U"; voidfractionFieldName "voidfraction"; }
 viscForceProps { divTauFieldName "divTau"; velocityFieldName "U"; voidfractionFieldName "voidfraction"; }
 engineProps { treeSearch true; }

@@ -17,6 +17,12 @@ class HolzerSommerfeldDrag
     word                voidfractionFieldName_;
     const volScalarField& voidfraction_;
     Switch              useDiFeliceCorrection_;
+    bool                interpolate_;       // fluid velocity at the particle, not the cell
+
+    //- Momentum exchange with the fluid, S - K U per unit volume. Read by
+    //  cfdemSolverPisoSQ in place of Ksl and Ksl*Us (see sqGeom::addExchange).
+    mutable volScalarField exchangeK_;
+    mutable volVectorField exchangeS_;
 
 public:
     TypeName("HolzerSommerfeldDrag");

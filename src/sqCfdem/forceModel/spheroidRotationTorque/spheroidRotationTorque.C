@@ -7,6 +7,7 @@
 #include "fvCFD.H"
 #include "spheroidGeometry.H"
 #include "cfdemCloudRotationSuperquadric.H"
+#include "fluidAtParticle.H"
 
 namespace Foam
 {
@@ -24,6 +25,7 @@ spheroidRotationTorque::spheroidRotationTorque
     propsDict_(dict.subDict(typeName + "Props")),
     velFieldName_(propsDict_.lookupOrDefault<word>("velFieldName","U")),
     U_(sm.mesh().lookupObject<volVectorField>(velFieldName_)),
+    interpolate_(readFluidInterpolation(propsDict_, typeName)),
     sqCloud_(nullptr)   // cast deferred: cloud not fully constructed yet
 {
     setForceSubModels(propsDict_);
@@ -46,7 +48,7 @@ void spheroidRotationTorque::setForce() const
 
     // velocity-gradient fields once per call
     const volTensorField gradU(fvc::grad(U_));
-    const volVectorField curlU(fvc::curl(U_));
+    const fluidAtParticle<tensor> gradAt(gradU, U_.mesh().bounds(), interpolate_);
 
     for (int index = 0; index < particleCloud_.numberOfParticles(); index++)
     {
@@ -70,11 +72,13 @@ void spheroidRotationTorque::setForce() const
         vector k = sqGeom::symmetryAxis(q.w(), q.v().x(), q.v().y(), q.v().z());
         k /= mag(k) + SMALL;
 
-        const vector Wf = 0.5*curlU[cellI];
+        // OpenFOAM's gradient is d_i U_j: curl U = 2 (*skew(grad U))
+        const tensor G  = gradAt(particleCloud_.position(index), cellI);
+        const vector Wf = *skew(G);
         const vector wp = sqCloud_->omegaSQ(index);
         const vector dW = Wf - wp;
 
-        const symmTensor E = symm(gradU[cellI]);
+        const symmTensor E = symm(G);
         const vector Ek = E & k;
 
         scalar XC, YC, YH;

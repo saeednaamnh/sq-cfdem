@@ -50,6 +50,9 @@ def main():
     n.add_argument("--start", default="placed", choices=["placed", "dry"],
                    help="start from the placement restart, or from the final state of the dry baseline")
 
+    n.add_argument("--cells", type=int, nargs=3, default=[8, 5, 5], metavar=("NX", "NY", "NZ"),
+                   help="fluid cells along the flow, the vorticity and the gap (default 8 5 5)")
+
     r = sub.add_parser("run", help="launch resumable coupled run (background)")
     r.add_argument("case"); r.add_argument("--fg", action="store_true",
                    help="run in foreground instead of background")

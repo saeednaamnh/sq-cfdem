@@ -79,6 +79,21 @@ int main(int argc, char *argv[])
     #include "constructCFDEMcloud.H"
     #include "checkModelType.H"
 
+    if (!mesh.foundObject<volScalarField>("sqExchangeK"))
+    {
+        FatalErrorInFunction
+            << "cfdemSolverPisoSQ needs HolzerSommerfeldDrag among the forceModels:"
+            << " it supplies the momentum exchange with the fluid."
+            << abort(FatalError);
+    }
+    // velocity towards which the drag pulls the fluid (Us, corrected for the
+    // variation of the fluid velocity inside each cell)
+    volVectorField Udrag
+    (
+        IOobject("Udrag", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+        Us
+    );
+
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
     Info<< "\nStarting time loop\n" << endl;
     while (runTime.loop())
@@ -104,8 +119,19 @@ int main(int argc, char *argv[])
             particleCloud.smoothingM().smoothenAbsolutField(particleCloud.forceM(0).impParticleForces());
         }
 
-        Ksl = particleCloud.momCoupleM(particleCloud.registryM().getProperty("implicitCouple_index")).impMomSource();
+        // Momentum exchange S - K U accumulated by HolzerSommerfeldDrag. It is written
+        // as Ksl (Udrag - U), the form of the equations below. The library's own
+        // Ksl = |sum F|/|U - Us| with source Ksl (Us - U) has the size of the drag but the
+        // direction of Us - U, which is wrong once the velocity varies within a cell.
+        Ksl = mesh.lookupObject<volScalarField>("sqExchangeK");
         Ksl.correctBoundaryConditions();
+        Udrag = Us;
+        {
+            const volVectorField& S = mesh.lookupObject<volVectorField>("sqExchangeS");
+            forAll(Udrag, cI)
+                if (Ksl[cI] > VSMALL) Udrag[cI] = S[cI]/Ksl[cI];
+        }
+        Udrag.correctBoundaryConditions();
 
         //Force Checks
         #include "forceCheckIm.H"
@@ -143,9 +169,9 @@ int main(int argc, char *argv[])
                 #endif
                 {
                     if (modelType=="B" || modelType=="Bfull")
-                        solve(UEqn == - fvc::grad(p) + Ksl/rho*Us);
+                        solve(UEqn == - fvc::grad(p) + Ksl/rho*Udrag);
                     else
-                        solve(UEqn == - voidfraction*fvc::grad(p) + Ksl/rho*Us);
+                        solve(UEqn == - voidfraction*fvc::grad(p) + Ksl/rho*Udrag);
 
                     fvOptions.correct(U);
                 }
@@ -172,7 +198,7 @@ int main(int argc, char *argv[])
                         phi = ( fvc::interpolate(U) & mesh.Sf() )
                             + rUAfvoidfraction*fvc::ddtCorr(U, phiByVoidfraction);
                     #endif
-                    surfaceScalarField phiS(fvc::interpolate(Us) & mesh.Sf());
+                    surfaceScalarField phiS(fvc::interpolate(Udrag) & mesh.Sf());
                     phi += rUAf*(fvc::interpolate(Ksl/rho) * phiS);
 
                     if (modelType=="A")
@@ -224,9 +250,9 @@ int main(int argc, char *argv[])
                     #include "continuityErrorPhiPU.H"
 
                     if (modelType=="B" || modelType=="Bfull")
-                        U -= rUA*fvc::grad(p) - Ksl/rho*Us*rUA;
+                        U -= rUA*fvc::grad(p) - Ksl/rho*Udrag*rUA;
                     else
-                        U -= voidfraction*rUA*fvc::grad(p) - Ksl/rho*Us*rUA;
+                        U -= voidfraction*rUA*fvc::grad(p) - Ksl/rho*Udrag*rUA;
 
                     U.correctBoundaryConditions();
                     fvOptions.correct(U);

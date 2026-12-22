@@ -265,4 +265,6 @@ HolzerSommerfeldDragProps
     velFieldName            "U";
     voidfractionFieldName   "voidfraction";
     voidageCorrection       off;
+    // fluid velocity interpolated to each particle; "cell" = one value per cell (uniform flow only)
+    fluidInterpolation      cellPoint;
 }

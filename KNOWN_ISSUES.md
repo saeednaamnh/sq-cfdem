@@ -17,8 +17,13 @@
 - **No dense-flow verification.** A packed or fluidised bed of spheroids with significant fluid
   forces (V4, V5) has not been run. The void fraction and the voidage-corrected drag have so far
   been tested only through unit tests and in the dry limit.
-- **Fluid velocity at the cell centre.** The drag and torque models use the fluid velocity of the
-  cell containing the particle centre, without interpolation to the particle position.
+- **Results depend on the fluid mesh near walls and at strong coupling.** The fluid velocity is
+  interpolated linearly between cells about 3 particle diameters wide. Where drag is strong the
+  fluid follows the mean particle velocity, and gradients sharper than a cell (the layer next to a
+  wall) are not resolved. Repeat strongly coupled runs on a second mesh (`sqfoam new --cells`).
+- **No lubrication forces.** They are not modelled and matter most in dense beds at low Stokes number.
+- **Lift reaction.** The experimental lift model acts on the particles only; the fluid does not
+  receive its reaction.
 - **Void fraction in parallel runs.** Satellite points that fall in cells of another processor are
   deposited in the particle's own centre cell, so no volume is lost but its location near processor
   boundaries is approximate. The log reports how many points this affects (`on another
@@ -42,12 +47,24 @@
 - **Rebuild library and solver together.** The solver constructs the cloud, so a library rebuilt
   alone can corrupt memory at start-up. Use `./Allwmake`.
 - **Required dictionary entries have no defaults:** `couplingFlag`, `periodicDirections`
-  (must match the mesh's cyclic patches; `sqfoam check` A9) and `voidageCorrection`.
+  (must match the mesh's cyclic patches; `sqfoam check` A9), `voidageCorrection` and
+  `fluidInterpolation` (in both the drag and the torque dictionary; `sqfoam check` A12).
 - **Angular velocity cannot be set** on superquadric particles in LIGGGHTS 3.8.0, so spin-down
   tests are not possible.
 - **One coupled run at a time** on a 4-core machine.
 
 ## Resolved
+
+- *Particles locked into blocks by the fluid mesh* (December 2026). Drag and torque used one fluid
+  velocity and gradient per cell. In a sheared bed the grains then feel a staircase; in runs of the
+  shear cell with five cells across the gap at St = 1 and 3 they moved as rigid blocks, one per
+  layer of cells, with nearly all the shear at the cell faces. At St = 10 an effect cannot be
+  excluded. Coupled shear runs made before this fix at St of about 10 and below should be repeated.
+  Single-particle checks in uniform flow or uniform shear (V1, V3) are not affected. Fixed by
+  `fluidInterpolation cellPoint;`.
+- *Reaction of the drag on the fluid* (December 2026). CFDEMcoupling's `implicitCouple` returns
+  |ΣF|/|U − Us| · (Us − U): the size of the drag, but the direction of Us − U. The solver now uses the
+  particle-by-particle sum, which equals minus the drag; the balance is checked at every call.
 
 - *CFD fields not written in coupled runs* (July 2026). This was a symptom of the `run N` problem
   above, root-caused in 73a82e8: with the DEM script owning the time loop the CFD loop never ran.

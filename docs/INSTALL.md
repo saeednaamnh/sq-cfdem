@@ -97,7 +97,7 @@ Jeffery's solution:
 | Symptom | Cause |
 |---|---|
 | Coupled results identical to a dry run; no `Time =` lines | `run N` with N > 0 in the DEM script (see KNOWN_ISSUES.md) |
-| Fatal error at start-up naming `couplingFlag`, `periodicDirections` or `voidageCorrection` | Required entry missing in `couplingProperties` (no defaults, on purpose) |
+| Fatal error at start-up naming `couplingFlag`, `periodicDirections`, `voidageCorrection` or `fluidInterpolation` | Required entry missing in `couplingProperties` (no defaults, on purpose) |
 | Fatal error: blockiness / semi-axes / oblate | Shape outside the supported range (prolate spheroids and spheres only) |
 | Crash or garbage at start-up after a library change | Solver not rebuilt: run `./Allwmake` |
 | `cannot find -llmp_auto` | LIGGGHTS shared library not built (step 4.1) |

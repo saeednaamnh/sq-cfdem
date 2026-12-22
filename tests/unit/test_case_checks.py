@@ -29,7 +29,8 @@ check(C.dem_gravity("fix g all gravity 9.81 vector 0 0 -1\n") == (0.0, 0.0, -9.8
 U = "wallBottom { type fixedValue; value uniform (-1 0 0); } wallTop { type fixedValue; value uniform (1 0 0); }"
 G = "value           ( 0 0 0 );"
 CP = ("forceModels ( HolzerSommerfeldDrag spheroidRotationTorque );\n"
-      "HolzerSommerfeldDragProps { voidageCorrection on; }\ncouplingFlag cfdCoupled;")
+      "HolzerSommerfeldDragProps { voidageCorrection on; fluidInterpolation cellPoint; }\n"
+      "spheroidRotationTorqueProps { velFieldName \"U\"; fluidInterpolation cellPoint; }\ncouplingFlag cfdCoupled;")
 dem, flag = C.add_coupling_flag(new.replace("run  5000000", "# run disabled"))
 check(flag == "cfdCoupled", "coupling flag added")
 blk = dem[dem.index("property/atom cfdCoupled"):dem.index("couple/cfd")]
@@ -45,6 +46,9 @@ R = dict((i, s) for i, s, _ in C.audit(new, G, U, CP))
 check(R["A10"] == "FAIL", "A10 must fail when the walls have no flag")
 R = dict((i, s) for i, s, _ in C.audit(dem.replace("run             0\n", "", 1), G, U, CP))
 check(R["A10"] == "FAIL", "A10 must fail without run 0 between the fix and the set commands")
+for old, new_ in ((" fluidInterpolation cellPoint;", ""), ("cellPoint", "cell")):     # one model only is enough to fail
+    R = dict((i, s) for i, s, _ in C.audit(dem, G, U, CP.replace(old, new_, 1)))
+    check(R["A12"] == "FAIL", "A12 must fail when the interpolation is missing or 'cell'")
 BM = """vertices ( (0 0 0)(15 0 0)(15 10 0)(0 10 0)(0 0 10)(15 0 10)(15 10 10)(0 10 10) );
 boundary
 ( cycXa { type cyclic; neighbourPatch cycXb; faces ((0 4 7 3)); }

@@ -109,10 +109,10 @@ Run the case with `cfdemSolverPisoSQ`, which links `libsqCfdem.so`. In
         maxCellsPerParticle 30;
         periodicDirections  (1 1 0);      // 1 for each cyclic direction of the mesh; must match it
     }
-    HolzerSommerfeldDragProps { velFieldName "U"; voidfractionFieldName "voidfraction"; voidageCorrection off; }
-    spheroidRotationTorqueProps { velFieldName "U"; }
+    HolzerSommerfeldDragProps { velFieldName "U"; voidfractionFieldName "voidfraction"; voidageCorrection off; fluidInterpolation cellPoint; }
+    spheroidRotationTorqueProps { velFieldName "U"; fluidInterpolation cellPoint; }
 
-`couplingFlag`, `periodicDirections` and `voidageCorrection` have no defaults. Leaving one out
+`couplingFlag`, `periodicDirections`, `voidageCorrection` and `fluidInterpolation` have no defaults. Leaving one out
 stops the run at start-up, so a case cannot silently use the wrong setting.
 
 In the LIGGGHTS input script:

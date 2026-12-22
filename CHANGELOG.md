@@ -33,6 +33,14 @@ code state of 11 October 2026 with documentation, verification scripts and repai
 - **Unsupported shapes are refused** at start-up instead of silently using closures that do not
   apply (a7fd939).
 
+### Fixed: fluid velocity at the particles
+- Drag and torque take the fluid velocity, voidage and velocity gradient at each particle
+  (`fluidInterpolation cellPoint;`, required, no default) instead of one value per cell, which
+  locked sheared beds into blocks at low Stokes number.
+- The fluid receives exactly minus the drag, in size and direction. `cfdemSolverPisoSQ` no longer uses
+  the Ksl of `implicitCouple`.
+- `sqfoam new --cells NX NY NZ`; audit A12; generated runs resume the fluid from its latest time.
+
 ### Added
 - `cfdemSolverPisoSQ` solver and `Allwmake` building library and solver together.
 - `sqfoam` command-line tool: case generator that builds consistent cases by construction, static
